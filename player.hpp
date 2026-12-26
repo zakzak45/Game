@@ -3,7 +3,6 @@
 
 struct Player {
     Texture2D sprite;
-    Vector2 position;
     Rectangle rect1;
     float speedY;
     bool isJumping;

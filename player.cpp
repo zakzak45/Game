@@ -1,47 +1,44 @@
 #include "player.hpp"
 
+static const float GROUND_Y = 350.0f;
+static const float GRAVITY = 0.8f;
+static const float JUMP_FORCE = -15.0f;
+
 void InitPlayer(Player& p) {
     p.sprite = LoadTexture("GDash.jpeg");
-    p.rect1 = { 525 , 350, 100, 100 };
-    p.position = { 0, 225 };
-    p.speedY = 0;
+    p.rect1 = { 100.0f, GROUND_Y, 64.0f, 64.0f };
+    p.speedY = 0.0f;
     p.isJumping = false;
 }
 
 void UpdatePlayer(Player& p) {
-    if ((IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_ENTER) && !p.isJumping)) {
-        p.speedY = -7.5f;
+    if ((IsKeyPressed(KEY_SPACE) || IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_ENTER)) && !p.isJumping) {
+        p.speedY = JUMP_FORCE;
         p.isJumping = true;
-        
     }
-      if (IsKeyDown(KEY_LEFT)) {
-            p.position.x -= p.speedY ;
-        }
-        if (IsKeyDown(KEY_RIGHT)) {
-            p.position.x += p.speedY ;
-        }
-        if (IsKeyDown(KEY_UP)) {
-            p.position.y-= p.speedY ;
-        }
-        if (IsKeyDown(KEY_DOWN)) {
-            p.position.y+= p.speedY ;
-        }
 
+    p.rect1.y += p.speedY;
+    p.speedY += GRAVITY;
 
-    p.position.y += p.speedY;
-    p.speedY += 0.5f;
-
-    if (p.position.y >= 225) {
-        p.position.y = 225;
-        p.speedY = 0;
+    if (p.rect1.y >= GROUND_Y) {
+        p.rect1.y = GROUND_Y;
+        p.speedY = 0.0f;
         p.isJumping = false;
     }
+
+    if (p.rect1.x < 0.0f) p.rect1.x = 0.0f;
+    if (p.rect1.x + p.rect1.width > 800.0f) p.rect1.x = 800.0f - p.rect1.width;
 }
 
 void DrawPlayer(const Player& p) {
-   DrawTextureEx(p.sprite, { p.rect1.x, p.rect1.y }, 0.0f, p.rect1.width / p.sprite.width, WHITE);
+    if (p.sprite.id != 0 && p.sprite.width > 0) {
+        DrawTextureEx(p.sprite, { p.rect1.x, p.rect1.y }, 0.0f,
+                      p.rect1.width / (float)p.sprite.width, WHITE);
+    } else {
+        DrawRectangleRec(p.rect1, BLUE);
+    }
 }
 
 void UnloadPlayer(Player& p) {
-    UnloadTexture(p.sprite);
+    if (p.sprite.id != 0) UnloadTexture(p.sprite);
 }

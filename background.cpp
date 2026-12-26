@@ -7,16 +7,18 @@ void InitBackground(Background& bg, const char* path, float speed) {
 }
 
 void UpdateBackground(Background& bg) {
-    bg.scroll -= bg.speed;
-    if (bg.scroll <= -bg.image.width * 2)
-        bg.scroll = 0;
+    bg.scroll -= bg.speed * GetFrameTime();
+    if (bg.image.width > 0 && bg.scroll <= -(float)(bg.image.width * 2)) {
+        bg.scroll = 0.0f;
+    }
 }
 
 void DrawBackground(const Background& bg) {
-    DrawTextureEx(bg.image, { bg.scroll, 20 }, 0.0f, 2.0f, RED);
-    DrawTextureEx(bg.image, { bg.image.width * 2 + bg.scroll, 20 }, 0.0f, 2.0f, RED);
+    if (bg.image.id == 0) return;
+    DrawTextureEx(bg.image, { bg.scroll, 20.0f }, 0.0f, 2.0f, WHITE);
+    DrawTextureEx(bg.image, { (float)(bg.image.width * 2) + bg.scroll, 20.0f }, 0.0f, 2.0f, WHITE);
 }
 
 void UnloadBackground(Background& bg) {
-    UnloadTexture(bg.image);
+    if (bg.image.id != 0) UnloadTexture(bg.image);
 }
